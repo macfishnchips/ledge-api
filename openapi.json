@@ -1,0 +1,95 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ledge API",
+    "version": "1.0",
+    "description": "Put widgets and alerts in the notch. The server listens on 127.0.0.1 only, so it can be used by apps and scripts on the same Mac. Requests carrying an Origin header (web pages) are refused."
+  },
+  "servers": [{ "url": "http://127.0.0.1:47600" }],
+  "security": [{ "token": [] }],
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "summary": "Check that Ledge is running", "operationId": "status", "security": [],
+        "responses": { "200": { "description": "Running", "content": { "application/json": { "schema": { "type": "object", "properties": { "app": { "const": "Ledge" }, "apiVersion": { "type": "string" } } } } } } }
+      }
+    },
+    "/v1/pair": {
+      "post": {
+        "summary": "Ask the user for access",
+        "description": "Shows a prompt in the notch and waits up to 60 seconds for the answer. Keep the token; it is only sent once.",
+        "operationId": "pair", "security": [],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 40 } } }, "example": { "name": "Build Watcher" } } } },
+        "responses": {
+          "201": { "description": "Allowed", "content": { "application/json": { "schema": { "type": "object", "properties": { "token": { "type": "string" }, "name": { "type": "string" } } } } } },
+          "403": { "description": "The user said no" }, "408": { "description": "Nobody answered" },
+          "409": { "description": "Another app is waiting for an answer" }, "429": { "description": "A request was denied in the last 10 seconds" }
+        }
+      }
+    },
+    "/v1/widgets": {
+      "get": { "summary": "List your widgets", "operationId": "listWidgets", "responses": { "200": { "description": "Your widgets. Other apps' widgets are never listed.", "content": { "application/json": { "schema": { "type": "object", "properties": { "widgets": { "type": "array", "items": { "$ref": "#/components/schemas/HostedWidget" } } } } } } } } }
+    },
+    "/v1/widgets/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "description": "Your own name for the widget: letters, digits, - _ .", "schema": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" } }],
+      "get": { "summary": "Read a widget", "operationId": "getWidget", "responses": { "200": { "description": "The widget", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HostedWidget" } } } }, "404": { "description": "No such widget" } } },
+      "put": {
+        "summary": "Create or replace a widget",
+        "description": "Send the whole widget each time. Widgets are kept in memory: send them again after Ledge restarts. At most 12 per app.",
+        "operationId": "putWidget",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Widget" }, "examples": {
+          "build": { "value": { "title": "Build #418", "symbol": "hammer.fill", "tint": "#30D158", "compact": { "text": "82%" }, "blocks": [{ "type": "text", "style": "metric", "text": "82%" }, { "type": "progress", "value": 0.82, "label": "Running tests" }, { "type": "buttons", "buttons": [{ "id": "stop", "title": "Stop", "role": "destructive" }] }] } },
+          "timer": { "value": { "title": "Focus", "symbol": "timer", "tint": "#FF9F0A", "expiresIn": 1500, "compact": { "endsAt": "2030-01-31T09:30:00Z" }, "blocks": [{ "type": "timer", "label": "Session 2 of 4", "endsAt": "2030-01-31T09:30:00Z" }, { "type": "buttons", "buttons": [{ "id": "pause", "title": "Pause", "symbol": "pause.fill", "role": "primary" }] }] } },
+          "server": { "value": { "title": "Server", "symbol": "server.rack", "blocks": [{ "type": "row", "label": "CPU", "value": "31%", "symbol": "cpu" }, { "type": "row", "label": "Memory", "value": "6.2 GB" }, { "type": "buttons", "buttons": [{ "id": "open", "title": "Dashboard", "url": "https://example.com" }] }] } }
+        } } } },
+        "responses": { "200": { "description": "Replaced" }, "201": { "description": "Created" }, "422": { "description": "Something in the body is wrong; `error` says what", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }, "429": { "description": "Too many widgets" } }
+      },
+      "delete": { "summary": "Remove a widget", "operationId": "deleteWidget", "responses": { "204": { "description": "Removed" }, "404": { "description": "No such widget" } } }
+    },
+    "/v1/alerts": {
+      "post": {
+        "summary": "Show a short alert under the notch", "operationId": "postAlert",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Alert" }, "example": { "title": "Build passed", "message": "418 tests in 2m 10s", "symbol": "checkmark.seal.fill", "tint": "#30D158" } } } },
+        "responses": { "202": { "description": "Queued; alerts show one at a time" }, "422": { "description": "Bad body" }, "429": { "description": "Too many alerts waiting" } }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "summary": "Listen for button presses",
+        "description": "A Server-Sent Events stream that stays open. `action`: a button was pressed. `dismissed`: the user removed the widget; please don't put it straight back. A comment line arrives every 15 seconds to keep the connection alive. Events sent while you are not connected are lost.",
+        "operationId": "events",
+        "responses": { "200": { "description": "Event stream", "content": { "text/event-stream": { "schema": { "$ref": "#/components/schemas/Event" } } } }, "429": { "description": "At most 4 streams per app" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "token": { "type": "http", "scheme": "bearer" } },
+    "schemas": {
+      "Error": { "type": "object", "properties": { "error": { "type": "string" } } },
+      "HostedWidget": { "type": "object", "properties": { "id": { "type": "string" }, "updated": { "type": "string", "format": "date-time" }, "expires": { "type": "string", "format": "date-time" }, "widget": { "$ref": "#/components/schemas/Widget" } } },
+      "Widget": {
+        "type": "object", "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "maxLength": 60 },
+          "symbol": { "type": "string", "description": "An SF Symbols name" },
+          "tint": { "type": "string", "pattern": "^#?[0-9A-Fa-f]{6}$" },
+          "expiresIn": { "type": "number", "minimum": 1, "maximum": 604800, "description": "Seconds until the widget removes itself, counted from the last PUT" },
+          "compact": { "type": "object", "description": "Shown beside the notch while Ledge is closed. The most recently updated widget wins.", "properties": { "symbol": { "type": "string" }, "text": { "type": "string", "maxLength": 12 }, "endsAt": { "type": "string", "format": "date-time", "description": "A live countdown, shown instead of text" } } },
+          "blocks": { "type": "array", "maxItems": 12, "items": { "$ref": "#/components/schemas/Block" } }
+        }
+      },
+      "Block": {
+        "oneOf": [
+          { "type": "object", "required": ["type", "text"], "properties": { "type": { "const": "text" }, "text": { "type": "string", "maxLength": 500 }, "style": { "enum": ["metric", "title", "body", "caption", "mono"], "default": "body" } } },
+          { "type": "object", "required": ["type"], "properties": { "type": { "const": "progress" }, "value": { "type": "number", "minimum": 0, "maximum": 1, "description": "Leave out for an indeterminate bar" }, "label": { "type": "string", "maxLength": 80 } } },
+          { "type": "object", "required": ["type", "label"], "properties": { "type": { "const": "row" }, "label": { "type": "string", "maxLength": 80 }, "value": { "type": "string", "maxLength": 80 }, "symbol": { "type": "string" } } },
+          { "type": "object", "required": ["type", "endsAt"], "properties": { "type": { "const": "timer" }, "endsAt": { "type": "string", "format": "date-time" }, "label": { "type": "string", "maxLength": 80 } } },
+          { "type": "object", "required": ["type", "data"], "properties": { "type": { "const": "image" }, "data": { "type": "string", "contentEncoding": "base64", "description": "PNG or JPEG, up to 512 KB. Image URLs are not supported." }, "height": { "type": "number", "minimum": 16, "maximum": 160, "default": 80 }, "alt": { "type": "string", "maxLength": 200 } } },
+          { "type": "object", "required": ["type", "buttons"], "properties": { "type": { "const": "buttons" }, "buttons": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$" }, "title": { "type": "string", "maxLength": 30 }, "symbol": { "type": "string" }, "role": { "enum": ["primary", "normal", "destructive"] }, "url": { "type": "string", "description": "Opened when pressed. Web and app links; not file: or javascript:" } } } } } }
+        ]
+      },
+      "Alert": { "type": "object", "required": ["title"], "properties": { "title": { "type": "string", "maxLength": 60 }, "message": { "type": "string", "maxLength": 160 }, "symbol": { "type": "string" }, "tint": { "type": "string" }, "duration": { "type": "number", "minimum": 1, "maximum": 15, "default": 4 } } },
+      "Event": { "type": "object", "properties": { "type": { "enum": ["action", "dismissed"] }, "widget": { "type": "string" }, "action": { "type": "string", "description": "The button's id" }, "at": { "type": "string", "format": "date-time" } } }
+    }
+  }
+}

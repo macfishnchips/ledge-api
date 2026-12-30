@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledge API</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#ddd, #3a3a3c); --soft: light-dark(#f5f5f7, #1c1c1e); --dim: light-dark(#5f5f64, #a1a1a6); --link: light-dark(#0059b8, #5eb0ff); }
+body { font: 16px/1.55 -apple-system, system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; background: light-dark(#fff, #0c0c0d); }
+h1 { font-size: 34px; margin: 0; } h2 { margin: 44px 0 8px; font-size: 22px; } h3 { margin: 24px 0 4px; font-size: 16px; }
+p.lead { font-size: 19px; color: var(--dim); margin-top: 6px; } a { color: var(--link); }
+pre, code { font: 13px/1.5 ui-monospace, monospace; } code { background: var(--soft); padding: 1px 5px; border-radius: 5px; }
+pre { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; } pre code { background: none; padding: 0; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 14.5px; } th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); } td:first-child { white-space: nowrap; }
+</style>
+<h1>Ledge API</h1>
+<p class="lead">Put your own widgets in the notch with a few lines of any language.</p>
+<p>Ledge runs a small web server on this Mac at <code>http://127.0.0.1:47600</code>. Other computers can't reach it. The machine-readable version of this page is <a href="openapi.json">openapi.json</a>.</p>
+
+<h2>1. Ask for access</h2>
+<pre><code>curl -X POST http://127.0.0.1:47600/v1/pair -d '{"name": "My Script"}'</code></pre>
+<p>A prompt appears in the notch, and the request waits up to 60 seconds for an answer. If the user allows it you get <code>{"token": "ldg_…"}</code>. Save the token: it is sent only once. Send it with every other request.</p>
+
+<h2>2. Add a widget</h2>
+<pre><code>curl -X PUT http://127.0.0.1:47600/v1/widgets/build \
+  -H "Authorization: Bearer $TOKEN" -d '{
+    "title": "Build #418",
+    "symbol": "hammer.fill",
+    "tint": "#30D158",
+    "compact": { "text": "82%" },
+    "blocks": [
+      { "type": "text", "style": "metric", "text": "82%" },
+      { "type": "progress", "value": 0.82, "label": "Running tests" },
+      { "type": "buttons", "buttons": [{ "id": "stop", "title": "Stop", "role": "destructive" }] }
+    ]
+  }'</code></pre>
+<p><code>build</code> is a name you choose. Send the whole widget again to update it, or <code>DELETE</code> the same address to remove it. Widgets are held in memory, so send them again if Ledge restarts.</p>
+
+<div class="scroll"><table>
+<tr><th>Field</th><th>What it does</th></tr>
+<tr><td><code>title</code></td><td>Required. Up to 60 characters.</td></tr>
+<tr><td><code>symbol</code></td><td>Any <a href="https://developer.apple.com/sf-symbols/">SF Symbols</a> name.</td></tr>
+<tr><td><code>tint</code></td><td>A colour such as <code>#FF9500</code>.</td></tr>
+<tr><td><code>compact</code></td><td>Shows <code>text</code> (up to 12 characters) or a countdown to <code>endsAt</code> beside the closed notch.</td></tr>
+<tr><td><code>expiresIn</code></td><td>Seconds until the widget removes itself unless you update it. Use it so a crashed script doesn't leave old data on screen.</td></tr>
+<tr><td><code>blocks</code></td><td>Up to 12 pieces of content, top to bottom.</td></tr>
+</table></div>
+
+<h3>Blocks</h3>
+<div class="scroll"><table>
+<tr><th>Type</th><th>Fields</th></tr>
+<tr><td><code>text</code></td><td><code>text</code>, <code>style</code>: metric, title, body, caption or mono</td></tr>
+<tr><td><code>progress</code></td><td><code>value</code> from 0 to 1 (leave out if unknown), <code>label</code></td></tr>
+<tr><td><code>row</code></td><td><code>label</code>, <code>value</code>, <code>symbol</code></td></tr>
+<tr><td><code>timer</code></td><td><code>endsAt</code> (such as <code>2027-01-31T09:30:00Z</code>), <code>label</code>. It counts down by itself.</td></tr>
+<tr><td><code>image</code></td><td><code>data</code>: base64 PNG or JPEG up to 512 KB; <code>height</code> 16–160; <code>alt</code></td></tr>
+<tr><td><code>buttons</code></td><td>1–4 <code>buttons</code>, each with <code>id</code>, <code>title</code>, and optionally <code>symbol</code>, <code>role</code> (primary, normal, destructive) and <code>url</code> to open</td></tr>
+</table></div>
+
+<h2>3. React to buttons</h2>
+<pre><code>curl -N http://127.0.0.1:47600/v1/events -H "Authorization: Bearer $TOKEN"
+
+event: action
+data: {"action":"stop","at":"2026-12-30T12:00:00Z","type":"action","widget":"build"}</code></pre>
+<p>This is a <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-Sent Events</a> stream that stays open. A <code>dismissed</code> event means the user removed your widget, so please don't put it straight back. If the stream closes, Ledge has quit: reconnect, then send your widgets again.</p>
+
+<h2>4. Show an alert</h2>
+<pre><code>curl -X POST http://127.0.0.1:47600/v1/alerts -H "Authorization: Bearer $TOKEN" \
+  -d '{"title": "Build passed", "message": "418 tests in 2m 10s", "symbol": "checkmark.seal.fill"}'</code></pre>
+<p>It drops down for 4 seconds, or <code>duration</code> seconds from 1 to 15.</p>
+
+<h2>When something goes wrong</h2>
+<p>Errors come back as <code>{"error": "blocks[1].value must be between 0 and 1"}</code>.</p>
+<div class="scroll"><table>
+<tr><td><code>401</code></td><td>The token is missing, wrong, or was removed by the user. Pair again.</td></tr>
+<tr><td><code>403</code></td><td>The user said no, or the request came from a web page. Web pages can't use this API.</td></tr>
+<tr><td><code>408</code></td><td>Nobody answered the pairing prompt.</td></tr>
+<tr><td><code>422</code></td><td>Something in the body is wrong. The message says what.</td></tr>
+<tr><td><code>429</code></td><td>Over a limit: 12 widgets, 4 event streams, or 5 waiting alerts.</td></tr>
+</table></div>
+<p>An app sees only its own widgets. It can't read the user's music, calendar or to-dos.</p>
+</html>
