@@ -54,13 +54,15 @@ pre { background: var(--soft); border: 1px solid var(--line); border-radius: 10p
 <tr><td><code>timer</code></td><td><code>endsAt</code> (such as <code>2027-01-31T09:30:00Z</code>), <code>label</code>. It counts down by itself.</td></tr>
 <tr><td><code>image</code></td><td><code>data</code>: base64 PNG or JPEG up to 512 KB; <code>height</code> 16–160; <code>alt</code></td></tr>
 <tr><td><code>buttons</code></td><td>1–4 <code>buttons</code>, each with <code>id</code>, <code>title</code>, and optionally <code>symbol</code>, <code>role</code> (primary, normal, destructive) and <code>url</code> to open</td></tr>
+<tr><td><code>slider</code></td><td><code>id</code>, <code>value</code>, and optionally <code>min</code> (0), <code>max</code> (100), <code>step</code> (1), <code>label</code> and <code>symbol</code>. Needs API version 1.1; <code>GET /v1/status</code> tells you which you have.</td></tr>
 </table></div>
 
-<h2>3. React to buttons</h2>
+<h2>3. React to buttons and sliders</h2>
 <pre><code>curl -N http://127.0.0.1:47600/v1/events -H "Authorization: Bearer $TOKEN"
 
 event: action
 data: {"action":"stop","at":"2026-12-30T12:00:00Z","type":"action","widget":"build"}</code></pre>
+<p>A slider's events also have a <code>value</code>. Several arrive while it's dragged, and one when it's let go, so if you fall behind, act only on the newest.</p>
 <p>This is a <a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events">Server-Sent Events</a> stream that stays open. A <code>dismissed</code> event means the user removed your widget, so please don't put it straight back. If the stream closes, Ledge has quit: reconnect, then send your widgets again.</p>
 
 <h2>4. Show an alert</h2>
