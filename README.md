@@ -7,3 +7,5 @@ countdowns and alerts, once the user allows it.
 - [openapi.json](openapi.json): the full API description (OpenAPI 3.1)
 
 The same guide is built into the app at <http://127.0.0.1:47600> while Ledge is running.
+
+[Privacy policy for WHOOP for Ledge](https://macfishnchips.github.io/ledge-api/whoop-privacy/)
