@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health for Ledge: Privacy Policy</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#ddd, #3a3a3c); --soft: light-dark(#f5f5f7, #1c1c1e); --dim: light-dark(#5f5f64, #a1a1a6); --link: light-dark(#0059b8, #5eb0ff); }
+body { font: 16px/1.55 -apple-system, system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; background: light-dark(#fff, #0c0c0d); }
+h1 { font-size: 34px; margin: 0; } h2 { margin: 44px 0 8px; font-size: 22px; } h3 { margin: 24px 0 4px; font-size: 16px; }
+p.lead { font-size: 19px; color: var(--dim); margin-top: 6px; } a { color: var(--link); }
+pre, code { font: 13px/1.5 ui-monospace, monospace; } code { background: var(--soft); padding: 1px 5px; border-radius: 5px; }
+pre { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; } pre code { background: none; padding: 0; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 14.5px; } th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); } td:first-child { white-space: nowrap; }
+</style>
+<h1>Health for Ledge: Privacy Policy</h1>
+<p class="lead">Your health figures go from the services you choose to your Mac, and nowhere else.</p>
+<p>In effect from 1 January 2027. Replaces the policy for WHOOP for Ledge, which this app was called before.</p>
+<p>Health for Ledge is a Mac app that shows health figures you choose in Ledge, an app that puts widgets in the Mac's notch. Ledge Health is its companion iPhone app, for Apple Health. All are made by the developer known on GitHub as <a href="https://github.com/macfishnchips">macfishnchips</a>. They are independent apps, not made or endorsed by WHOOP, Garmin, Oura, Withings, Hilo or Apple. The figures are for information, not medical advice.</p>
+
+<h2>What the apps read</h2>
+<p>Only services you connect are read, and only to get the figures you can tick in the app:</p>
+<ul>
+<li><b>WHOOP, Garmin, Oura and Withings:</b> recent recovery, readiness or energy scores, heart rate variability, resting heart rate, sleep, strain, stress, steps, active energy, blood pressure, blood oxygen, breathing rate and weight, where the service has them.</li>
+<li><b>Apple Health:</b> the latest of the types you allow on your iPhone, and the name of the app each came from. Ledge Health never writes to Apple Health.</li>
+</ul>
+<p>The services' replies also contain related details, such as your user number with them. The apps ignore what they don't need, and can't change anything in your accounts.</p>
+
+<h2>Where it is kept</h2>
+<ul>
+<li><b>Figures from WHOOP, Garmin, Oura and Withings</b> are held in memory while the Mac app and Ledge run, and aren't saved to disk.</li>
+<li><b>The latest figures from your iPhone</b> are kept in your Mac's keychain, so that they can be shown after a restart. The iPhone app doesn't save figures.</li>
+<li><b>Your access to each service</b> (tokens, keys, and any Client ID and Client Secret you enter) is kept in your Mac's keychain. You type your passwords on the services' own pages, and the app never sees them.</li>
+<li><b>Which figures you chose</b> is kept in the app's settings on your Mac.</li>
+</ul>
+<p>None of it is put in iCloud by these apps.</p>
+
+<h2>Who receives it</h2>
+<p>The Mac app contacts only the services you connect, over encrypted connections, and Ledge on the same Mac. The iPhone app contacts only the Mac you connected it to, over your local network, encrypted with a key that only those two devices have. The developer receives none of your data. There are no developer servers, analytics, advertising or tracking, and your data is not sold, shared or used to train AI.</p>
+<p>When you sign in to Oura or Withings, they return you through <a href="https://macfishnchips.github.io/ledge-api/health-sign-in/">a page on GitHub Pages</a>, which passes a short-lived sign-in code to the app. The code can't be used without the secret that stays on your Mac. It contains no health information. GitHub may log the visit, as it does for any page, under <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">its own privacy policy</a>.</p>
+<p>Anyone who can see your screen while the notch is open can see the card. Each service handles your data under its own privacy policy.</p>
+
+<h2>Stopping and deleting</h2>
+<ul>
+<li><b>Sign Out</b> deletes the app's access to that service from the keychain and clears its figures. For WHOOP it also asks WHOOP to cancel the access. For Garmin, Oura and Withings, you can also remove the key or app in your account with them.</li>
+<li><b>Disconnect</b>, next to Apple Health, deletes the iPhone's figures and its key from the Mac. Do the same in Ledge Health to delete the key from the iPhone. You can withdraw access to Apple Health in the Health app at any time.</li>
+<li><b>Quitting</b> the Mac app removes its card within an hour.</li>
+<li><b>Before deleting the apps</b>, sign out first. Otherwise your access stays in the keychain. You can also delete the entries named <code>com.macfishnchips.ledge.whoop</code> in Keychain Access.</li>
+</ul>
+<p>The developer holds no copy of your data, so there is nothing to request or delete from them.</p>
+
+<h2>Changes and questions</h2>
+<p>Changes to this policy will be posted on this page with a new date. Earlier versions can be seen in the <a href="https://github.com/macfishnchips/ledge-api/commits/main/health-privacy/index.html">page's history</a>.</p>
+<p>For questions, <a href="https://github.com/macfishnchips/ledge-api/issues">open an issue on GitHub</a>. Issues are public, so please don't include health information.</p>
+</html>

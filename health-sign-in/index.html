@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Health for Ledge: signing in</title>
+<style>:root { color-scheme: light dark; } body { font: 17px/1.5 -apple-system, system-ui, sans-serif; max-width: 480px; margin: 18vh auto; padding: 0 20px; text-align: center; }</style>
+<h1>Returning to Health for Ledge…</h1>
+<p id="help">If nothing happens, <a id="link" href="#">return to the app</a>. You can then close this page.</p>
+<noscript><p>Turn on JavaScript to finish signing in.</p></noscript>
+<script>
+// Passes the service's answer on to the app on this Mac. Nothing is stored here. The answer is useless without the app's own secret.
+const answer = new URLSearchParams(location.search), passed = new URLSearchParams();
+for (const name of ["code", "state", "scope", "error", "error_description"]) if (answer.has(name)) passed.set(name, answer.get(name));
+if (passed.has("state")) {
+  const address = "ledge-health-sign-in://callback?" + passed;
+  document.getElementById("link").href = address;
+  history.replaceState(null, "", location.pathname);
+  location.replace(address);
+} else document.getElementById("help").textContent = "This page is used while signing in to a health service. There’s nothing to do here.";
+</script>
+</html>

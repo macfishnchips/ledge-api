@@ -8,4 +8,4 @@ countdowns and alerts, once the user allows it.
 
 The same guide is built into the app at <http://127.0.0.1:47600> while Ledge is running.
 
-[Privacy policy for WHOOP for Ledge](https://macfishnchips.github.io/ledge-api/whoop-privacy/)
+[Privacy policy for Health for Ledge](https://macfishnchips.github.io/ledge-api/health-privacy/)
